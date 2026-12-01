@@ -1,4 +1,4 @@
-import type { ModelInfo, ProviderConfig } from '@microsoft/copilot-sdk';
+import type { Model, NamedProviderConfig } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 import { ModelProvider } from './model-provider.js';
 
@@ -20,9 +20,10 @@ export class DeepSeekProvider extends ModelProvider {
     return '[deepseek] 缺少 DEEPSEEK_API_KEY，请在 server/.env 中填入后重启（去 https://platform.deepseek.com 申请）';
   }
 
-  buildProviderConfig(): ProviderConfig {
+  buildProviderConfig(): NamedProviderConfig {
     if (!this.isConfigured()) throw new Error(this.missingConfigHint());
     return {
+      name: this.id,
       type: 'openai',
       baseUrl: config.deepseekBaseUrl,
       apiKey: config.deepseekApiKey as string,
@@ -30,7 +31,7 @@ export class DeepSeekProvider extends ModelProvider {
     };
   }
 
-  getCustomModels(): ModelInfo[] {
+  getCustomModels(): Model[] {
     // 对应官方 BYOK 文档的 client 级 onListModels：CLI 不知道第三方模型，需自报
     const base = {
       capabilities: {
