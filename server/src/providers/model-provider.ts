@@ -1,4 +1,4 @@
-import type { ModelInfo, ProviderConfig } from '@github/copilot-sdk';
+import type { ModelInfo, ProviderConfig } from '@microsoft/copilot-sdk';
 
 /**
  * 模型 Provider 抽象（对应官方 BYOK 文档）：
