@@ -6,7 +6,7 @@
  * SDK 与 runtime(CLI) 版本漂移会导致协议不兼容且极难排查。
  *
  * 校验四处必须一致：
- *   1. server/package.json 的 @github/copilot-sdk（精确版本，不带 ^）
+ *   1. server/package.json 的 @microsoft/copilot-sdk（精确版本，不带 ^）
  *   2. node_modules 实际安装版本
  *   3. Dockerfile.copilot-runtime 的 ARG COPILOT_VERSION
  *   4. k8s/deployment.yaml 的 runtime 镜像 tag
@@ -27,15 +27,15 @@ const read = (p) => readFileSync(path.join(root, p), 'utf-8');
 
 function sdkDeclared() {
   const pkg = JSON.parse(read('server/package.json'));
-  return { raw: pkg.dependencies['@github/copilot-sdk'], from: 'server/package.json' };
+  return { raw: pkg.dependencies['@microsoft/copilot-sdk'], from: 'server/package.json' };
 }
 
 function sdkInstalled() {
-  let dir = path.dirname(require.resolve('@github/copilot-sdk', { paths: [root] }));
+  let dir = path.dirname(require.resolve('@microsoft/copilot-sdk', { paths: [root] }));
   for (let i = 0; i < 5; i++) {
     try {
       const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf-8'));
-      if (pkg.name === '@github/copilot-sdk') return { raw: pkg.version, from: 'node_modules' };
+      if (pkg.name === '@microsoft/copilot-sdk') return { raw: pkg.version, from: 'node_modules' };
     } catch {
       /* 继续向上 */
     }
