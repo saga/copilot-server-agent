@@ -1,4 +1,4 @@
-import type { CustomAgentConfig } from '@github/copilot-sdk';
+import type { CustomAgentConfig } from '@microsoft/copilot-sdk';
 import type { CollaborationMode } from '../collaboration/types.js';
 import { config } from '../config.js';
 import { currentDialect, getDb } from '../db/connection.js';
