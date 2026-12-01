@@ -1,10 +1,10 @@
-import type { Model, NamedNamedProviderConfig, ProviderModelConfig } from '@microsoft/copilot-sdk';
+import type { Model, NamedProviderConfig, ProviderModelConfig } from '@microsoft/copilot-sdk';
 
 /**
  * 模型 Provider 抽象（对应官方 BYOK 文档）：
  * https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-sdk/auth/byok
  *
- * - 直连 Copilot（GitHub 认证）：`buildNamedProviderConfig()` 返回 undefined，
+ * - 直连 Copilot（GitHub 认证）：`buildProviderConfig()` 返回 undefined，
  *   会话走默认 Copilot 通道，模型列表由 CLI runtime 提供。
  * - BYOK（自带第三方 key，如 DeepSeek）：返回 NamedProviderConfig
  *   `{ type, baseUrl, apiKey, wireApi }`，且必须同时提供自定义模型列表，
@@ -20,7 +20,7 @@ export abstract class ModelProvider {
   abstract isConfigured(): boolean;
   /** 配置缺失时的可读报错，指导用户去 .env 补什么 */
   abstract missingConfigHint(): string;
-  abstract buildNamedProviderConfig(): NamedProviderConfig | undefined;
+  abstract buildProviderConfig(): NamedProviderConfig | undefined;
   /**
    * 自定义模型列表（BYOK 用，对应文档 onListModels）。
    * 返回 null 表示“委托给 CLI runtime 的 models.list”，即直连 Copilot 模式。
@@ -39,8 +39,9 @@ export abstract class ModelProvider {
     // BYOK 下文档明确要求 model 必填；defaultModel 已保证此处非空
     if (!model) throw new Error(`[${this.id}] 建会话必须指定 model`);
     return {
-      model,
-      provider: this.buildNamedProviderConfig(),
+      model: this.id === 'copilot' ? model : `${this.id}/${model}`,
+      provider: this.buildProviderConfig(),
+      models: this.getCustomModels()?.map((item) => ({ provider: this.id, id: item.id, modelId: item.id, wireModel: item.id })) ?? [],
       ...(req.systemMessage ? { systemMessage: { content: req.systemMessage } } : {}),
     };
   }
