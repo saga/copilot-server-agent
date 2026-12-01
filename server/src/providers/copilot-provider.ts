@@ -1,4 +1,4 @@
-import type { ModelInfo, ProviderConfig } from '@github/copilot-sdk';
+import type { ModelInfo, ProviderConfig } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 import { ModelProvider } from './model-provider.js';
 
