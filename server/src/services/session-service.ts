@@ -7,7 +7,7 @@ import type {
   CopilotSession,
   CustomAgentConfig,
   MCPServerConfig,
-  ModelInfo,
+  Model,
   SessionMetadata,
 } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
@@ -444,7 +444,7 @@ class SessionService {
   async listModels(): Promise<{ provider: string; models: unknown }> {
     const provider = getActiveProvider();
     const custom = provider.getCustomModels();
-    if (custom) return { provider: provider.id, models: custom satisfies ModelInfo[] };
+    if (custom) return { provider: provider.id, models: custom satisfies Model[] };
     const client = await this.getClient();
     // SDK 通过 client.listModels() 暴露可用模型
     const maybe = client as unknown as { listModels?: () => Promise<unknown> };
