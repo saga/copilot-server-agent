@@ -1,12 +1,12 @@
-import type { ModelInfo, ProviderConfig } from '@microsoft/copilot-sdk';
+import type { Model, NamedNamedProviderConfig, ProviderModelConfig } from '@microsoft/copilot-sdk';
 
 /**
  * 模型 Provider 抽象（对应官方 BYOK 文档）：
  * https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-sdk/auth/byok
  *
- * - 直连 Copilot（GitHub 认证）：`buildProviderConfig()` 返回 undefined，
+ * - 直连 Copilot（GitHub 认证）：`buildNamedProviderConfig()` 返回 undefined，
  *   会话走默认 Copilot 通道，模型列表由 CLI runtime 提供。
- * - BYOK（自带第三方 key，如 DeepSeek）：返回 ProviderConfig
+ * - BYOK（自带第三方 key，如 DeepSeek）：返回 NamedProviderConfig
  *   `{ type, baseUrl, apiKey, wireApi }`，且必须同时提供自定义模型列表，
  *   对应文档中的 client 级 `onListModels`。
  */
@@ -20,17 +20,18 @@ export abstract class ModelProvider {
   abstract isConfigured(): boolean;
   /** 配置缺失时的可读报错，指导用户去 .env 补什么 */
   abstract missingConfigHint(): string;
-  abstract buildProviderConfig(): ProviderConfig | undefined;
+  abstract buildNamedProviderConfig(): NamedProviderConfig | undefined;
   /**
    * 自定义模型列表（BYOK 用，对应文档 onListModels）。
    * 返回 null 表示“委托给 CLI runtime 的 models.list”，即直连 Copilot 模式。
    */
-  abstract getCustomModels(): ModelInfo[] | null;
+  abstract getCustomModels(): Model[] | null;
 
   /** 解析一次建会话请求：补默认 model、BYOK 强制 model 必填、拼 systemMessage */
   resolve(req: { model?: string; systemMessage?: string }): {
     model: string;
-    provider: ProviderConfig | undefined;
+    provider: NamedProviderConfig | undefined;
+    models: ProviderModelConfig[];
     systemMessage?: { content: string };
   } {
     if (!this.isConfigured()) throw new Error(this.missingConfigHint());
@@ -39,7 +40,7 @@ export abstract class ModelProvider {
     if (!model) throw new Error(`[${this.id}] 建会话必须指定 model`);
     return {
       model,
-      provider: this.buildProviderConfig(),
+      provider: this.buildNamedProviderConfig(),
       ...(req.systemMessage ? { systemMessage: { content: req.systemMessage } } : {}),
     };
   }
