@@ -1,4 +1,4 @@
-import type { CopilotSession } from '@github/copilot-sdk';
+import type { CopilotSession } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 import { executionSink } from '../execution/sink.js';
 import type { LlmUsageSample } from '../execution/usage.js';
