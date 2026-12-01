@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
-import type { MCPServerConfig } from '@github/copilot-sdk';
+import type { MCPServerConfig } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 import { serviceErrorStatus } from '../middleware/error-status.js';
 import { ownerFromHeaders } from '../services/session-service.js';

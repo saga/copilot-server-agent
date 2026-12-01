@@ -1,4 +1,4 @@
-import type { SessionHooks } from '@github/copilot-sdk';
+import type { SessionHooks } from '@microsoft/copilot-sdk';
 import { executionSink } from '../execution/sink.js';
 import { recordHookEvent } from '../hooks/events.js';
 import { createPreToolUseGuard, type ToolPolicyContext } from './tool-policy.js';

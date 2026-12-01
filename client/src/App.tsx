@@ -7,7 +7,7 @@ export default function App() {
     <div className="app">
       <header>
         <h1>Copilot Agent</h1>
-        <p className="sub">React (Vite) → Express API → @github/copilot-sdk</p>
+        <p className="sub">React (Vite) → Express API → @microsoft/copilot-sdk</p>
         <HealthBadge />
       </header>
       <main>

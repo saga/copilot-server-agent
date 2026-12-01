@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { CopilotSession } from '@github/copilot-sdk';
+import type { CopilotSession } from '@microsoft/copilot-sdk';
 
 import { runExecutionTurn } from '../src/agent/agent-execution.js';
 import { runTurn } from '../src/agent/agent-runner.js';

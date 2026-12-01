@@ -5,7 +5,7 @@ import type {
   PermissionRequest,
   PermissionRequestResult,
   SessionHooks,
-} from '@github/copilot-sdk';
+} from '@microsoft/copilot-sdk';
 
 /** SDK 未直接导出 PreToolUse 类型，从 SessionHooks 上取 */
 type PreToolUseHandler = NonNullable<SessionHooks['onPreToolUse']>;

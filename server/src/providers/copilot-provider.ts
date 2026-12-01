@@ -1,4 +1,4 @@
-import type { ModelInfo, ProviderConfig } from '@github/copilot-sdk';
+import type { Model, NamedProviderConfig } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 import { ModelProvider } from './model-provider.js';
 
@@ -16,11 +16,11 @@ export class CopilotProvider extends ModelProvider {
     return '';
   }
 
-  buildProviderConfig(): ProviderConfig | undefined {
+  buildProviderConfig(): NamedProviderConfig | undefined {
     return undefined;
   }
 
-  getCustomModels(): ModelInfo[] | null {
+  getCustomModels(): Model[] | null {
     // 委托给 CLI runtime 的 models.list
     return null;
   }

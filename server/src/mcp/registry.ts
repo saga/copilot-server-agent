@@ -3,7 +3,7 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { MCPServerConfig } from '@github/copilot-sdk';
+import type { MCPServerConfig } from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 
 export interface McpPresetMeta {

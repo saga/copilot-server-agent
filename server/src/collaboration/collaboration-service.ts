@@ -1,4 +1,4 @@
-import type { CopilotSession } from '@github/copilot-sdk';
+import type { CopilotSession } from '@microsoft/copilot-sdk';
 import type { ExecutionService } from '../execution/execution-service.js';
 import type { ExecutionRecord } from '../execution/types.js';
 import type { Principal } from '../services/principal.js';

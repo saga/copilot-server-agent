@@ -1,6 +1,6 @@
 # copilot-server-agent
 
-Express + TypeScript + Vite + `@github/copilot-sdk` 全栈框架：React 前端调用 Express API，后端再调用 Copilot SDK。
+Express + TypeScript + Vite + `@microsoft/copilot-sdk` 全栈框架：React 前端调用 Express API，后端再调用 Copilot SDK。
 
 ```
 client/ (Vite + React + TS, :5173) ── /api/* ─▶ server/ (Express + TS, :3001) ─▶ Copilot CLI runtime
@@ -452,7 +452,7 @@ npm run test               # execution 审计（脱敏/usage/tool 证据）+ 配
                            # + 业务角色（RoleRegistry 的 ANY/ALL 匹配、group overage 前的纯映射、收窄不放宽）
 ```
 
-SDK 与 runtime(CLI) 版本必须完全 pin（当前 `1.0.14`）：版本漂移会触发协议不兼容，且本服务依赖若干 SDK workaround。`verify:agent-tools` 对应 SDK issue #2356 —— 只看 `subagent.selected` 不够，必须看到 `tool.execution_start`。
+SDK 与 runtime(CLI) 版本必须完全 pin（当前 `2.0.4`）：版本漂移会触发协议不兼容，且本服务依赖若干 SDK workaround。`verify:agent-tools` 对应 SDK issue #2356 —— 只看 `subagent.selected` 不够，必须看到 `tool.execution_start`。
 
 ## Hooks（生命周期 + 错误处理）
 

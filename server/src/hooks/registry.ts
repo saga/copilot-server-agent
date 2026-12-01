@@ -1,4 +1,4 @@
-import type { SessionHooks } from '@github/copilot-sdk';
+import type { SessionHooks } from '@microsoft/copilot-sdk';
 import { composeHooks, HOOK_PRESETS } from './builtin.js';
 import { recentHookEvents, type HookEvent } from './events.js';
 
