@@ -1,4 +1,4 @@
-import type { SessionHooks } from '@github/copilot-sdk';
+import type { SessionHooks } from '@microsoft/copilot-sdk';
 import { recordHookEvent } from './events.js';
 
 /** SDK 只导出 handler 类型：Awaited 后即各 hook 的 Output | void */
