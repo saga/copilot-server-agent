@@ -1,4 +1,4 @@
-import type { CustomAgentConfig } from '@github/copilot-sdk';
+import type { CustomAgentConfig } from '@microsoft/copilot-sdk';
 
 /**
  * 内置 custom agent 预设（对应官方 custom-agents 文档）。
