@@ -284,41 +284,34 @@ class SessionService {
       const customModels = provider.getCustomModels();
       // 多租户 server 安全基线：mode "empty" 关掉 CLI 风格 ambient tools/host filesystem，
       // 工具集由每个 session 的 availableTools 显式声明。
+      const runtime = config.runtimeUrl
+        ? (() => {
+            const endpoint = new URL(config.runtimeUrl);
+            const port = Number(endpoint.port || (endpoint.protocol === 'https:' || endpoint.protocol === 'wss:' ? 443 : 80));
+            if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid COPILOT_RUNTIME_URL port.');
+            return RuntimeConnection.forTcp(endpoint.hostname, port);
+          })()
+        : config.cliPath || config.logDir
+          ? RuntimeConnection.forSpawnedStdio({
+              ...(config.cliPath ? { path: config.cliPath } : {}),
+              ...(config.logDir ? { args: ['--log-dir', config.logDir] } : {}),
+              baseDirectory: config.baseDirectory,
+              ...(config.sessionIdleTimeoutSeconds ? { sessionIdleTimeoutSeconds: config.sessionIdleTimeoutSeconds } : {}),
+            })
+          : RuntimeConnection.forInProcess({
+              baseDirectory: config.baseDirectory,
+              ...(config.sessionIdleTimeoutSeconds ? { sessionIdleTimeoutSeconds: config.sessionIdleTimeoutSeconds } : {}),
+            });
       const clientOptions: ConstructorParameters<typeof CopilotClient>[0] = {
         mode: 'empty',
-        // 无活动超时后 runtime 自动回收（0/缺省=关闭，默认会话常驻）
-        ...(config.sessionIdleTimeoutSeconds
-          ? { sessionIdleTimeoutSeconds: config.sessionIdleTimeoutSeconds }
-          : {}),
-        // 调试：SDK 日志级别（none/error/warning/info/debug/all，缺省=SDK 默认）
-        ...(config.logLevel ? { logLevel: config.logLevel } : {}),
-        // BYOK：CLI 不知道第三方模型，按官方文档用 onListModels 自报
-        ...(customModels ? { onListModels: () => customModels } : {}),
+        runtime,
+        github: {
+          ...(config.githubToken ? { token: config.githubToken } : {}),
+          useLoggedInUser: !config.githubToken,
+        },
+        ...(config.logLevel ? { observability: { logLevel: config.logLevel } } : {}),
+        ...(customModels ? { models: { onListModels: () => customModels } } : {}),
       };
-
-      if (config.runtimeUrl) {
-        // K8s/远端：连外部 headless runtime（COPILOT_HOME 配在 runtime 那边，本侧 baseDirectory 被忽略）
-        clientOptions.connection = RuntimeConnection.forUri(config.runtimeUrl);
-      } else {
-        // 本地：SDK 自己拉起 runtime（工作目录是 session 级的，这里不再设 client 默认）
-        Object.assign(clientOptions, {
-          gitHubToken: config.githubToken,
-          // 未提供 token 时默认使用 copilot CLI 已登录用户
-          useLoggedInUser: config.githubToken ? false : true,
-          // 会话持久化目录（mode: "empty" 强制要求；缺省 ~/.copilot，与 runtime 默认一致）
-          baseDirectory: config.baseDirectory,
-          // 调试：自定义 CLI 路径 / 日志目录时才显式建 connection，
-          // 否则走 SDK 默认（自动 materialize 内置 runtime）
-          ...(config.cliPath || config.logDir
-            ? {
-                connection: RuntimeConnection.forStdio({
-                  ...(config.cliPath ? { path: config.cliPath } : {}),
-                  ...(config.logDir ? { args: ['--log-dir', config.logDir] } : {}),
-                }),
-              }
-            : {}),
-        });
-      }
 
       const client = new CopilotClient(clientOptions);
       await client.start();
@@ -508,31 +501,42 @@ class SessionService {
     });
     return {
       model: resolved.model,
-      ...(resolved.provider ? { provider: resolved.provider } : {}),
-      streaming: true,
+      ...(resolved.provider ? {
+        inference: {
+          providers: [resolved.provider],
+          models: resolved.models,
+          defaultProvider: resolved.provider.name,
+        },
+      } : {}),
+      events: { streaming: true },
       // session 独立工作目录（软隔离：默认 cwd；硬隔离需要 per-request container）
       workingDirectory: workspaceDir,
-      // session 最大工具集合（mode: "empty" 必填；agent.tools 必须为其子集，见 #2356 说明）
-      availableTools: BUILTIN_TOOLS,
-      onPermissionRequest: createPermissionHandler(policyCtx),
-      // No host OAuth token broker or MCP login UI is configured in this service.
-      // Cancel challenges explicitly rather than leaving an auth request pending.
-      onMcpAuthRequest: async () => {
-        console.warn('[copilot] MCP OAuth request cancelled: no host token broker is configured.');
-        return { kind: 'cancelled' as const };
+      // session 最大工具集合（mode: "empty" 强制要求每个会话显式声明）
+      tools: { availableTools: BUILTIN_TOOLS },
+      permissions: { onRequest: createPermissionHandler(policyCtx) },
+      mcp: {
+        onAuthRequest: async () => {
+          console.warn('[copilot] MCP OAuth request cancelled: no host token broker is configured.');
+          return { kind: 'cancelled' as const };
+        },
+        ...(mcpServers ? { servers: mcpServers } : {}),
+        ...(opts.disabledMcpServers?.length ? { disabledServers: opts.disabledMcpServers } : {}),
       },
       ...(resolved.systemMessage ? { systemMessage: resolved.systemMessage } : {}),
-      ...(customAgents.length ? { customAgents } : {}),
-      ...(opts.agent ? { agent: opts.agent } : {}),
-      ...(skillDirectories.length ? { skillDirectories } : {}),
-      ...(opts.disabledSkills?.length ? { disabledSkills: opts.disabledSkills } : {}),
-      ...(opts.defaultAgentExcludedTools?.length
-        ? { defaultAgent: { excludedTools: opts.defaultAgentExcludedTools } }
-        : {}),
-      ...(mcpServers ? { mcpServers } : {}),
-      // 精确禁用的 MCP servers（本次不启动、不鉴权；常驻 resume 无法撤销已启动的）
-      ...(opts.disabledMcpServers?.length ? { disabledMcpServers: opts.disabledMcpServers } : {}),
-      ...(hooks ? { hooks } : {}),
+      ...(customAgents.length || opts.agent || opts.defaultAgentExcludedTools?.length ? {
+        agents: {
+          ...(customAgents.length ? { definitions: customAgents } : {}),
+          ...(opts.agent ? { selected: opts.agent } : {}),
+          ...(opts.defaultAgentExcludedTools?.length ? { default: { excludedTools: opts.defaultAgentExcludedTools } } : {}),
+        },
+      } : {}),
+      ...(skillDirectories.length || opts.disabledSkills?.length ? {
+        skills: {
+          ...(skillDirectories.length ? { directories: skillDirectories } : {}),
+          ...(opts.disabledSkills?.length ? { disabledSkills: opts.disabledSkills } : {}),
+        },
+      } : {}),
+      ...(hooks ? { hooks: { handlers: hooks } } : {}),
     };
   }
 
