@@ -2,14 +2,14 @@ import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { CopilotClient, RuntimeConnection } from '@github/copilot-sdk';
+import { CopilotClient, RuntimeConnection } from '@microsoft/copilot-sdk';
 import type {
   CopilotSession,
   CustomAgentConfig,
   MCPServerConfig,
   ModelInfo,
   SessionMetadata,
-} from '@github/copilot-sdk';
+} from '@microsoft/copilot-sdk';
 import { config } from '../config.js';
 import { getActiveProvider } from '../providers/index.js';
 import { BUILTIN_AGENTS, resolveBuiltinAgents } from '../agents/builtin.js';
@@ -45,14 +45,14 @@ const require = createRequire(import.meta.url);
 function sdkVersion(): string {
   // SDK 的 exports 映射未暴露 ./package.json，从入口文件向上找包根再读版本
   try {
-    let dir = path.dirname(require.resolve('@github/copilot-sdk'));
+    let dir = path.dirname(require.resolve('@microsoft/copilot-sdk'));
     for (let i = 0; i < 4; i++) {
       try {
         const pkg = JSON.parse(readFileSync(path.join(dir, 'package.json'), 'utf-8')) as {
           name?: string;
           version?: string;
         };
-        if (pkg.name === '@github/copilot-sdk') return pkg.version ?? 'unknown';
+        if (pkg.name === '@microsoft/copilot-sdk') return pkg.version ?? 'unknown';
       } catch {
         // 继续向上找
       }
