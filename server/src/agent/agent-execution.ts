@@ -1,4 +1,4 @@
-import type { CopilotSession } from '@github/copilot-sdk';
+import type { CopilotSession } from '@microsoft/copilot-sdk';
 import { runTurn } from './agent-runner.js';
 import { sessionService } from '../services/session-service.js';
 import { withTurnSlot } from '../services/turn-runner.js';
